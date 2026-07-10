@@ -1,25 +1,74 @@
-import logo from './logo.svg';
+import React from "react";
+import axios from "axios";
+import { useState } from "react";
 import './App.css';
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+import { FaSpinner } from "react-icons/fa";
+
+const api = "https://ayurveda-api-k8hk.onrender.com";
+
+function App(){
+  const [medicine, setMedicine] = useState("");
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function searchMedicine(){
+    if(medicine.trim() === ""){
+      setError("please enter a medicine name");
+      setData(null);
+      return;
+    }
+
+    try{
+      setLoading(true);
+      setError("");
+
+      const response = await axios.get(`${api}/${medicine.trim}`);
+      if(response.data.Message){
+        setError(response.data.Message);
+        setData(null);
+      }else{
+        setData(response.data)
+      }
+
+    }catch(err){
+      setError("medicine not found");
+      setData(null);
+    }finally{
+      setLoading(false);
+    }
+  }
+
+  return(
+    <div className="app">
+      <div className="background"></div>
+      <div className="container">
+        <div className="glass">
+          <h1>Ayurveda Medicine Finder</h1>
+          <p className="subtitle">search ayurvedic medicines and explore thier health benefits instantly</p>
+          <div className="searchBox">
+            <input type="text" placeholder="search medicine.." value={medicine} onChange={(e) => setMedicine(e.target.value)}></input>
+            <button onClick={searchMedicine}>search</button>
+          </div>
+          {loading && (
+            <div className="loading">
+              <FaSpinner className="spin"/>
+              <p>Searching medicine..</p>
+            </div>
+          )}
+
+          { error && (
+            <div className="error">
+              {error}
+            </div>
+          )}
+
+        </div>
+      </div>
+
     </div>
-  );
+  )
 }
 
 export default App;
